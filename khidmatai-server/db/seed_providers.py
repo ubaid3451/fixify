@@ -1,0 +1,76 @@
+"""Seed 50+ mock providers across Islamabad into SQLite."""
+import sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+from db.database import engine, SessionLocal, create_tables
+from db.models import Provider
+
+PROVIDERS = [
+  {"provider_id":"PRV-0042","name":"Ali AC Services","category":["AC Repair","AC Installation","HVAC"],"specialization_level":"advanced","lat":33.6844,"lng":73.0479,"area":"G-13, Islamabad","rating":4.7,"review_count":134,"reviews_last_30_days":12,"on_time_score":0.91,"cancellation_rate":0.04,"base_rate_pkr":1500,"availability":{"monday":["08:00-12:00","14:00-18:00"],"tuesday":["08:00-12:00"],"wednesday":["08:00-18:00"],"thursday":["08:00-12:00"],"friday":["08:00-12:00"],"saturday":["09:00-15:00"]},"capacity_per_day":3,"languages":["Urdu","English"],"risk_score":0.08,"verified":True},
+  {"provider_id":"PRV-0012","name":"Khan HVAC Solutions","category":["AC Repair","HVAC"],"specialization_level":"intermediate","lat":33.6920,"lng":73.0610,"area":"G-11, Islamabad","rating":4.4,"review_count":89,"reviews_last_30_days":8,"on_time_score":0.82,"cancellation_rate":0.07,"base_rate_pkr":1300,"availability":{"monday":["09:00-17:00"],"tuesday":["09:00-17:00"],"wednesday":["09:00-17:00"],"thursday":["09:00-17:00"],"friday":["09:00-13:00"]},"capacity_per_day":4,"languages":["Urdu"],"risk_score":0.12,"verified":True},
+  {"provider_id":"PRV-0031","name":"Raja Cooling Systems","category":["AC Repair","AC Installation"],"specialization_level":"advanced","lat":33.7050,"lng":73.0340,"area":"F-10, Islamabad","rating":4.6,"review_count":201,"reviews_last_30_days":18,"on_time_score":0.88,"cancellation_rate":0.03,"base_rate_pkr":1700,"availability":{"monday":["08:00-18:00"],"tuesday":["08:00-18:00"],"wednesday":["08:00-18:00"],"thursday":["08:00-18:00"],"saturday":["10:00-16:00"]},"capacity_per_day":3,"languages":["Urdu","English","Punjabi"],"risk_score":0.06,"verified":True},
+  {"provider_id":"PRV-0055","name":"CoolFix Pro","category":["AC Repair"],"specialization_level":"intermediate","lat":33.6700,"lng":73.0580,"area":"I-8, Islamabad","rating":4.1,"review_count":56,"reviews_last_30_days":5,"on_time_score":0.79,"cancellation_rate":0.09,"base_rate_pkr":1100,"availability":{"tuesday":["09:00-17:00"],"wednesday":["09:00-17:00"],"thursday":["09:00-17:00"],"friday":["09:00-13:00"],"saturday":["09:00-15:00"]},"capacity_per_day":5,"languages":["Urdu"],"risk_score":0.14,"verified":True},
+  {"provider_id":"PRV-0078","name":"Islamabad Electric Works","category":["Electrician","Wiring","Panel Repair"],"specialization_level":"advanced","lat":33.6950,"lng":73.0720,"area":"G-9, Islamabad","rating":4.8,"review_count":312,"reviews_last_30_days":22,"on_time_score":0.93,"cancellation_rate":0.02,"base_rate_pkr":800,"availability":{"monday":["08:00-18:00"],"tuesday":["08:00-18:00"],"wednesday":["08:00-18:00"],"thursday":["08:00-18:00"],"friday":["08:00-12:00"],"saturday":["09:00-15:00"]},"capacity_per_day":5,"languages":["Urdu","English"],"risk_score":0.05,"verified":True},
+  {"provider_id":"PRV-0091","name":"Malik Electrician","category":["Electrician","Wiring"],"specialization_level":"intermediate","lat":33.6800,"lng":73.0650,"area":"I-10, Islamabad","rating":4.3,"review_count":78,"reviews_last_30_days":7,"on_time_score":0.84,"cancellation_rate":0.06,"base_rate_pkr":700,"availability":{"monday":["09:00-17:00"],"tuesday":["09:00-17:00"],"thursday":["09:00-17:00"],"friday":["09:00-13:00"],"saturday":["09:00-15:00"]},"capacity_per_day":4,"languages":["Urdu","Punjabi"],"risk_score":0.10,"verified":True},
+  {"provider_id":"PRV-0103","name":"G-13 Plumbing Masters","category":["Plumber","Pipe Fitting","Drain Cleaning"],"specialization_level":"advanced","lat":33.6870,"lng":73.0500,"area":"G-13, Islamabad","rating":4.5,"review_count":167,"reviews_last_30_days":15,"on_time_score":0.89,"cancellation_rate":0.04,"base_rate_pkr":900,"availability":{"monday":["08:00-18:00"],"tuesday":["08:00-18:00"],"wednesday":["08:00-18:00"],"thursday":["08:00-18:00"],"saturday":["09:00-15:00"]},"capacity_per_day":4,"languages":["Urdu"],"risk_score":0.07,"verified":True},
+  {"provider_id":"PRV-0114","name":"Fast Flow Plumbing","category":["Plumber","Drain Cleaning"],"specialization_level":"intermediate","lat":33.7100,"lng":73.0280,"area":"F-7, Islamabad","rating":4.2,"review_count":44,"reviews_last_30_days":4,"on_time_score":0.80,"cancellation_rate":0.08,"base_rate_pkr":800,"availability":{"tuesday":["09:00-17:00"],"wednesday":["09:00-17:00"],"thursday":["09:00-17:00"],"saturday":["09:00-15:00"]},"capacity_per_day":3,"languages":["Urdu"],"risk_score":0.13,"verified":True},
+  {"provider_id":"PRV-0125","name":"DHA Carpenter Shop","category":["Carpenter","Furniture Repair","Door Fitting"],"specialization_level":"advanced","lat":33.5650,"lng":73.1100,"area":"DHA Phase 2, Islamabad","rating":4.6,"review_count":98,"reviews_last_30_days":9,"on_time_score":0.87,"cancellation_rate":0.05,"base_rate_pkr":1200,"availability":{"monday":["09:00-18:00"],"tuesday":["09:00-18:00"],"wednesday":["09:00-18:00"],"thursday":["09:00-18:00"],"friday":["09:00-13:00"]},"capacity_per_day":2,"languages":["Urdu","Pashto"],"risk_score":0.09,"verified":True},
+  {"provider_id":"PRV-0136","name":"WoodCraft Islamabad","category":["Carpenter","Furniture Repair"],"specialization_level":"intermediate","lat":33.6600,"lng":73.0900,"area":"E-11, Islamabad","rating":4.0,"review_count":31,"reviews_last_30_days":3,"on_time_score":0.77,"cancellation_rate":0.10,"base_rate_pkr":1000,"availability":{"wednesday":["09:00-17:00"],"thursday":["09:00-17:00"],"friday":["09:00-13:00"],"saturday":["09:00-15:00"]},"capacity_per_day":2,"languages":["Urdu"],"risk_score":0.15,"verified":True},
+  {"provider_id":"PRV-0147","name":"Top Tutor Academy","category":["Tutor","Math","Physics","Chemistry"],"specialization_level":"advanced","lat":33.7000,"lng":73.0550,"area":"G-10, Islamabad","rating":4.9,"review_count":445,"reviews_last_30_days":35,"on_time_score":0.96,"cancellation_rate":0.01,"base_rate_pkr":1500,"availability":{"monday":["16:00-20:00"],"tuesday":["16:00-20:00"],"wednesday":["16:00-20:00"],"thursday":["16:00-20:00"],"saturday":["10:00-16:00"]},"capacity_per_day":4,"languages":["Urdu","English"],"risk_score":0.03,"verified":True},
+  {"provider_id":"PRV-0158","name":"Home Tutor Sana","category":["Tutor","English","Urdu","O-Level"],"specialization_level":"intermediate","lat":33.6840,"lng":73.0480,"area":"G-13, Islamabad","rating":4.7,"review_count":123,"reviews_last_30_days":11,"on_time_score":0.92,"cancellation_rate":0.03,"base_rate_pkr":1200,"availability":{"monday":["15:00-19:00"],"tuesday":["15:00-19:00"],"thursday":["15:00-19:00"],"friday":["15:00-19:00"],"saturday":["10:00-14:00"]},"capacity_per_day":3,"languages":["Urdu","English"],"risk_score":0.06,"verified":True},
+  {"provider_id":"PRV-0169","name":"Islamabad Paint House","category":["Painter","Interior","Exterior"],"specialization_level":"advanced","lat":33.6780,"lng":73.0420,"area":"G-14, Islamabad","rating":4.4,"review_count":76,"reviews_last_30_days":7,"on_time_score":0.85,"cancellation_rate":0.06,"base_rate_pkr":3000,"availability":{"monday":["08:00-18:00"],"tuesday":["08:00-18:00"],"wednesday":["08:00-18:00"],"thursday":["08:00-18:00"],"saturday":["09:00-15:00"]},"capacity_per_day":2,"languages":["Urdu"],"risk_score":0.10,"verified":True},
+  {"provider_id":"PRV-0180","name":"QuickPaint Rawalpindi","category":["Painter","Interior"],"specialization_level":"intermediate","lat":33.6500,"lng":73.0800,"area":"Satellite Town, Rawalpindi","rating":4.1,"review_count":38,"reviews_last_30_days":4,"on_time_score":0.78,"cancellation_rate":0.09,"base_rate_pkr":2500,"availability":{"tuesday":["08:00-18:00"],"thursday":["08:00-18:00"],"saturday":["09:00-15:00"]},"capacity_per_day":2,"languages":["Urdu","Punjabi"],"risk_score":0.14,"verified":True},
+  {"provider_id":"PRV-0191","name":"CleanHome Services","category":["Cleaner","Deep Clean","Maid Service"],"specialization_level":"intermediate","lat":33.6900,"lng":73.0600,"area":"G-11, Islamabad","rating":4.3,"review_count":92,"reviews_last_30_days":10,"on_time_score":0.83,"cancellation_rate":0.07,"base_rate_pkr":2000,"availability":{"monday":["09:00-17:00"],"tuesday":["09:00-17:00"],"wednesday":["09:00-17:00"],"thursday":["09:00-17:00"],"friday":["09:00-13:00"]},"capacity_per_day":3,"languages":["Urdu"],"risk_score":0.11,"verified":True},
+  {"provider_id":"PRV-0202","name":"Sparkling Clean Co","category":["Cleaner","Deep Clean"],"specialization_level":"advanced","lat":33.7080,"lng":73.0370,"area":"F-8, Islamabad","rating":4.6,"review_count":145,"reviews_last_30_days":14,"on_time_score":0.90,"cancellation_rate":0.04,"base_rate_pkr":2200,"availability":{"monday":["08:00-18:00"],"tuesday":["08:00-18:00"],"thursday":["08:00-18:00"],"friday":["08:00-18:00"],"saturday":["09:00-15:00"]},"capacity_per_day":4,"languages":["Urdu","English"],"risk_score":0.07,"verified":True},
+  {"provider_id":"PRV-0213","name":"SafeGuard Security","category":["CCTV","Security System","Wiring"],"specialization_level":"advanced","lat":33.7200,"lng":73.0200,"area":"F-6, Islamabad","rating":4.7,"review_count":88,"reviews_last_30_days":8,"on_time_score":0.91,"cancellation_rate":0.03,"base_rate_pkr":3500,"availability":{"monday":["09:00-17:00"],"tuesday":["09:00-17:00"],"wednesday":["09:00-17:00"],"thursday":["09:00-17:00"]},"capacity_per_day":2,"languages":["Urdu","English"],"risk_score":0.06,"verified":True},
+  {"provider_id":"PRV-0224","name":"TechFix Mobile Repair","category":["Mobile Repair","Laptop Repair","Electronics"],"specialization_level":"advanced","lat":33.6850,"lng":73.0490,"area":"G-13, Islamabad","rating":4.5,"review_count":234,"reviews_last_30_days":21,"on_time_score":0.88,"cancellation_rate":0.05,"base_rate_pkr":500,"availability":{"monday":["10:00-20:00"],"tuesday":["10:00-20:00"],"wednesday":["10:00-20:00"],"thursday":["10:00-20:00"],"friday":["10:00-13:00"],"saturday":["10:00-18:00"]},"capacity_per_day":8,"languages":["Urdu","English"],"risk_score":0.09,"verified":True},
+  {"provider_id":"PRV-0235","name":"Garden Care Islamabad","category":["Gardener","Lawn Care","Tree Trimming"],"specialization_level":"intermediate","lat":33.7150,"lng":73.0250,"area":"F-7, Islamabad","rating":4.2,"review_count":52,"reviews_last_30_days":5,"on_time_score":0.81,"cancellation_rate":0.08,"base_rate_pkr":1500,"availability":{"tuesday":["07:00-17:00"],"thursday":["07:00-17:00"],"saturday":["07:00-15:00"]},"capacity_per_day":3,"languages":["Urdu","Punjabi"],"risk_score":0.12,"verified":True},
+  {"provider_id":"PRV-0246","name":"Bahria Town Plumbing","category":["Plumber","Pipe Fitting","Water Heater"],"specialization_level":"intermediate","lat":33.5400,"lng":73.2000,"area":"Bahria Town, Rawalpindi","rating":4.3,"review_count":67,"reviews_last_30_days":6,"on_time_score":0.83,"cancellation_rate":0.07,"base_rate_pkr":850,"availability":{"monday":["08:00-18:00"],"wednesday":["08:00-18:00"],"friday":["08:00-18:00"],"saturday":["09:00-15:00"]},"capacity_per_day":4,"languages":["Urdu"],"risk_score":0.11,"verified":True},
+  {"provider_id":"PRV-0257","name":"I-8 AC Repair","category":["AC Repair","AC Gas Filling"],"specialization_level":"intermediate","lat":33.6710,"lng":73.0570,"area":"I-8, Islamabad","rating":4.2,"review_count":43,"reviews_last_30_days":4,"on_time_score":0.80,"cancellation_rate":0.09,"base_rate_pkr":1200,"availability":{"monday":["09:00-17:00"],"tuesday":["09:00-17:00"],"thursday":["09:00-17:00"],"saturday":["09:00-15:00"]},"capacity_per_day":3,"languages":["Urdu"],"risk_score":0.13,"verified":True},
+  {"provider_id":"PRV-0268","name":"Expert Welding Works","category":["Welder","Gate Fitting","Metal Work"],"specialization_level":"advanced","lat":33.6600,"lng":73.0750,"area":"I-9, Islamabad","rating":4.4,"review_count":71,"reviews_last_30_days":6,"on_time_score":0.86,"cancellation_rate":0.05,"base_rate_pkr":1800,"availability":{"monday":["08:00-17:00"],"tuesday":["08:00-17:00"],"wednesday":["08:00-17:00"],"thursday":["08:00-17:00"]},"capacity_per_day":2,"languages":["Urdu","Punjabi"],"risk_score":0.09,"verified":True},
+  {"provider_id":"PRV-0279","name":"Capital Roofing Services","category":["Roof Repair","Waterproofing"],"specialization_level":"advanced","lat":33.7050,"lng":73.0350,"area":"F-10, Islamabad","rating":4.5,"review_count":39,"reviews_last_30_days":4,"on_time_score":0.87,"cancellation_rate":0.05,"base_rate_pkr":5000,"availability":{"monday":["08:00-18:00"],"wednesday":["08:00-18:00"],"friday":["08:00-18:00"]},"capacity_per_day":1,"languages":["Urdu"],"risk_score":0.08,"verified":True},
+  {"provider_id":"PRV-0290","name":"Bilal AC & Refrigeration","category":["AC Repair","Refrigerator Repair","HVAC"],"specialization_level":"advanced","lat":33.6960,"lng":73.0690,"area":"G-9, Islamabad","rating":4.6,"review_count":110,"reviews_last_30_days":10,"on_time_score":0.89,"cancellation_rate":0.04,"base_rate_pkr":1400,"availability":{"monday":["08:00-18:00"],"tuesday":["08:00-18:00"],"wednesday":["08:00-18:00"],"thursday":["08:00-18:00"],"saturday":["09:00-15:00"]},"capacity_per_day":4,"languages":["Urdu","English"],"risk_score":0.07,"verified":True},
+  {"provider_id":"PRV-0301","name":"PowerFix Electrician","category":["Electrician","Generator Repair","Solar Installation"],"specialization_level":"advanced","lat":33.5680,"lng":73.1050,"area":"DHA Phase 1, Islamabad","rating":4.7,"review_count":187,"reviews_last_30_days":17,"on_time_score":0.92,"cancellation_rate":0.03,"base_rate_pkr":1000,"availability":{"monday":["08:00-18:00"],"tuesday":["08:00-18:00"],"thursday":["08:00-18:00"],"friday":["08:00-18:00"],"saturday":["09:00-15:00"]},"capacity_per_day":4,"languages":["Urdu","English"],"risk_score":0.06,"verified":True},
+]
+
+def seed():
+    create_tables()
+    db = SessionLocal()
+    try:
+        existing = db.query(Provider).count()
+        if existing > 0:
+            print(f"DB already has {existing} providers. Skipping seed.")
+            return
+        for p in PROVIDERS:
+            provider = Provider(
+                provider_id=p["provider_id"],
+                name=p["name"],
+                category=json.dumps(p["category"]),
+                specialization_level=p["specialization_level"],
+                lat=p["lat"],
+                lng=p["lng"],
+                area=p["area"],
+                rating=p["rating"],
+                review_count=p["review_count"],
+                reviews_last_30_days=p["reviews_last_30_days"],
+                on_time_score=p["on_time_score"],
+                cancellation_rate=p["cancellation_rate"],
+                base_rate_pkr=p["base_rate_pkr"],
+                availability=json.dumps(p["availability"]),
+                capacity_per_day=p["capacity_per_day"],
+                capacity_remaining=p["capacity_per_day"],
+                languages=json.dumps(p["languages"]),
+                risk_score=p["risk_score"],
+                verified=p["verified"],
+                is_suspended=False,
+            )
+            db.add(provider)
+        db.commit()
+        print(f"Seeded {len(PROVIDERS)} providers successfully.")
+    except Exception as e:
+        db.rollback()
+        print(f"Seed failed: {e}")
+    finally:
+        db.close()
+
+if __name__ == "__main__":
+    seed()

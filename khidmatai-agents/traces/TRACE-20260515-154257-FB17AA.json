@@ -1,0 +1,43 @@
+{
+  "trace_id": "TRACE-20260515-154257-FB17AA",
+  "artifacts": [
+    {
+      "artifact_id": "AGT-01-20260515-154258",
+      "agent": "IntentAgent",
+      "timestamp": "2026-05-15T15:42:58.118315Z",
+      "model": "gemini-1.5-flash",
+      "input": "AC repair chahiye G-13 mein",
+      "output": {
+        "service_type": "General Service",
+        "location_text": "Islamabad",
+        "time_expression": "as soon as possible",
+        "urgency_level": "medium",
+        "budget_sensitivity": "medium",
+        "issue_severity": "moderate",
+        "confidence_score": 0.6,
+        "detected_language": "mixed",
+        "clarifying_question": "Could you please clarify the service you need? (Parse error: 404 models/gemini-1.5-flash-latest is not found fo)"
+      },
+      "confidence_score": 0.6,
+      "reasoning": "Detected language: mixed. Service: General Service. Location: Islamabad.",
+      "duration_ms": 1083
+    },
+    {
+      "artifact_id": "AGT-07-20260515-154258",
+      "agent": "FallbackAgent",
+      "timestamp": "2026-05-15T15:42:58.118315Z",
+      "model": "rule_based",
+      "scenario": "low_confidence_language",
+      "output": {
+        "message": "Could you please clarify the service you need? (Parse error: 404 models/gemini-1.5-flash-latest is not found fo)",
+        "action": "ask_clarification",
+        "suggestion": "Please confirm the service type and your area.",
+        "degraded_mode": false
+      },
+      "confidence_score": 0.85,
+      "reasoning": "Fallback triggered for scenario: low_confidence_language. Action: ask_clarification.",
+      "duration_ms": 0
+    }
+  ],
+  "status": "needs_clarification"
+}
