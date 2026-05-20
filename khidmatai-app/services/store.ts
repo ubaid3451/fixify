@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 // Safe wrapper around AsyncStorage that falls back to in-memory store if the native module is null or throws
 const memoryStorage: Record<string, string> = {};
@@ -6,6 +7,9 @@ const memoryStorage: Record<string, string> = {};
 const SafeStorage = {
   getItem: async (key: string): Promise<string | null> => {
     try {
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && window.localStorage) {
+        return window.localStorage.getItem(key);
+      }
       return await AsyncStorage.getItem(key);
     } catch (err: any) {
       console.warn(`[SafeStorage] AsyncStorage.getItem failed for key: ${key}, falling back to memory.`);
@@ -14,6 +18,10 @@ const SafeStorage = {
   },
   setItem: async (key: string, value: string): Promise<void> => {
     try {
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(key, value);
+        return;
+      }
       await AsyncStorage.setItem(key, value);
     } catch (err: any) {
       console.warn(`[SafeStorage] AsyncStorage.setItem failed for key: ${key}, saving in memory.`);
@@ -22,6 +30,10 @@ const SafeStorage = {
   },
   removeItem: async (key: string): Promise<void> => {
     try {
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem(key);
+        return;
+      }
       await AsyncStorage.removeItem(key);
     } catch (err: any) {
       console.warn(`[SafeStorage] AsyncStorage.removeItem failed for key: ${key}, removing from memory.`);
@@ -40,6 +52,7 @@ export interface UserState {
   password?: string;
   role: string;
   location?: string;
+  serviceFee?: string;
 }
 
 export interface ServiceRequest {
@@ -56,16 +69,7 @@ export interface ServiceRequest {
 }
 
 // Initial registered users list to support unique checks and login verification
-let registeredUsersList: UserState[] = [
-  {
-    name: 'Ubaid Khan',
-    email: 'ubaid@Fixify.com',
-    cnic: '37405-1234567-1',
-    phone: '0300-1234567',
-    password: 'password123',
-    role: 'user'
-  }
-];
+let registeredUsersList: UserState[] = [];
 
 let requestsList: ServiceRequest[] = [];
 let currentUser: UserState | null = null;
@@ -122,11 +126,8 @@ async function loadPersistedData() {
     const savedUsers = await SafeStorage.getItem(STORAGE_KEYS.USERS);
     if (savedUsers) {
       const parsed = JSON.parse(savedUsers);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        // Keep the default seed user Ubaid Khan, plus add all saved ones
-        const defaultUser = registeredUsersList[0];
-        const loaded = parsed.filter(u => u.cnic !== defaultUser.cnic);
-        registeredUsersList = [defaultUser, ...loaded];
+      if (Array.isArray(parsed)) {
+        registeredUsersList = parsed;
       }
     }
 
@@ -202,10 +203,10 @@ export const userStore = {
   // ─── Service Requests state management ─────────────────────────────────────
   getRequests: () => requestsList,
   
-  addRequest: (req: Omit<ServiceRequest, 'id' | 'status' | 'createdAt'>): ServiceRequest => {
+  addRequest: (req: Omit<ServiceRequest, 'id' | 'status' | 'createdAt'> & { id?: string }): ServiceRequest => {
     const newReq: ServiceRequest = {
       ...req,
-      id: `BKG-20260517-${Math.floor(Math.random() * 9000) + 1000}`,
+      id: req.id || `BKG-20260517-${Math.floor(Math.random() * 9000) + 1000}`,
       status: 'pending',
       createdAt: new Date().toISOString()
     };

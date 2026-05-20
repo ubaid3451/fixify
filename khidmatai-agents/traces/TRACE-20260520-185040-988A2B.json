@@ -1,0 +1,172 @@
+{
+  "trace_id": "TRACE-20260520-185040-988A2B",
+  "user_input": "Electrician in G-13",
+  "user_id": "USR-001",
+  "started_at": "2026-05-20T18:50:40.237064Z",
+  "duration_ms": 936,
+  "artifacts": [
+    {
+      "artifact_id": "AGT-01-20260520-185040",
+      "agent": "IntentAgent",
+      "timestamp": "2026-05-20T18:50:40.407292Z",
+      "model": "gemini-1.5-flash",
+      "input": "Electrician in G-13",
+      "output": {
+        "service_type": "Electrician",
+        "location_text": "G-13",
+        "time_expression": "as soon as possible",
+        "urgency_level": "medium",
+        "budget_sensitivity": "medium",
+        "issue_severity": "moderate",
+        "confidence_score": 0.95,
+        "detected_language": "english",
+        "clarifying_question": null
+      },
+      "confidence_score": 0.95,
+      "reasoning": "Detected language: english. Service: Electrician. Location: G-13.",
+      "duration_ms": 169
+    },
+    {
+      "artifact_id": "AGT-02-20260520-185041",
+      "agent": "MatchingAgent",
+      "timestamp": "2026-05-20T18:50:41.167009Z",
+      "model": "gemini-1.5-flash",
+      "input_intent": {
+        "service_type": "Electrician",
+        "location_text": "G-13",
+        "time_expression": "as soon as possible",
+        "urgency_level": "medium",
+        "budget_sensitivity": "medium",
+        "issue_severity": "moderate",
+        "confidence_score": 0.95,
+        "detected_language": "english",
+        "clarifying_question": null
+      },
+      "geocoded": {
+        "lat": 33.6844,
+        "lng": 73.0479,
+        "area": "G-13"
+      },
+      "providers_evaluated": 2,
+      "output": [
+        {
+          "provider_id": "prov-456",
+          "name": "zxc",
+          "distance_km": 2.1,
+          "travel_time_min": 7,
+          "rating": 5.0,
+          "reviews_count": 0,
+          "available_slot": "10:00 AM",
+          "match_score": 0.98,
+          "reasoning": "Ranked #1 with 98% match score — 2.1km away, rating 5.0/5.",
+          "base_rate_pkr": 1000,
+          "area": "G-13, Islamabad",
+          "quote_pkr": 1105,
+          "quote_breakdown": {
+            "base_rate": 1000,
+            "distance": 5,
+            "urgency": 100,
+            "discount": 0
+          }
+        },
+        {
+          "provider_id": "prov-12",
+          "name": "zxc",
+          "distance_km": 2.8,
+          "travel_time_min": 9,
+          "rating": 5.0,
+          "reviews_count": 0,
+          "available_slot": "10:00 AM",
+          "match_score": 0.97,
+          "reasoning": "Ranked #2 with 97% match score — 2.8km away, rating 5.0/5.",
+          "base_rate_pkr": 1000,
+          "area": "G-13, Islamabad",
+          "quote_pkr": 1139,
+          "quote_breakdown": {
+            "base_rate": 1000,
+            "distance": 39,
+            "urgency": 100,
+            "discount": 0
+          }
+        }
+      ],
+      "confidence_score": 0.98,
+      "reasoning": "Evaluated 2 providers. Top match: zxc with score 0.98.",
+      "duration_ms": 755
+    },
+    {
+      "artifact_id": "AGT-03-20260520-185041",
+      "agent": "PricingAgent",
+      "timestamp": "2026-05-20T18:50:41.171236Z",
+      "model": "formula",
+      "output": {
+        "quote_pkr": 1105,
+        "quote_breakdown": {
+          "base_rate": 1000,
+          "distance": 5,
+          "urgency": 100,
+          "discount": 0
+        },
+        "budget_alternative": null
+      },
+      "confidence_score": 0.95,
+      "reasoning": "Base 1000 PKR + distance surcharge 5 + urgency 100 + discount 0 = 1105 PKR.",
+      "duration_ms": 0
+    }
+  ],
+  "response": {
+    "intent": {
+      "service_type": "Electrician",
+      "location": "G-13",
+      "time": "as soon as possible",
+      "urgency_level": "medium",
+      "budget_sensitivity": "medium",
+      "confidence_score": 0.95
+    },
+    "providers": [
+      {
+        "provider_id": "prov-456",
+        "name": "zxc",
+        "distance_km": 2.1,
+        "travel_time_min": 7,
+        "rating": 5.0,
+        "reviews_count": 0,
+        "available_slot": "10:00 AM",
+        "match_score": 0.98,
+        "reasoning": "Ranked #1 with 98% match score — 2.1km away, rating 5.0/5.",
+        "base_rate_pkr": 1000,
+        "area": "G-13, Islamabad",
+        "quote_pkr": 1105,
+        "quote_breakdown": {
+          "base_rate": 1000,
+          "distance": 5,
+          "urgency": 100,
+          "discount": 0
+        }
+      },
+      {
+        "provider_id": "prov-12",
+        "name": "zxc",
+        "distance_km": 2.8,
+        "travel_time_min": 9,
+        "rating": 5.0,
+        "reviews_count": 0,
+        "available_slot": "10:00 AM",
+        "match_score": 0.97,
+        "reasoning": "Ranked #2 with 97% match score — 2.8km away, rating 5.0/5.",
+        "base_rate_pkr": 1000,
+        "area": "G-13, Islamabad",
+        "quote_pkr": 1139,
+        "quote_breakdown": {
+          "base_rate": 1000,
+          "distance": 39,
+          "urgency": 100,
+          "discount": 0
+        }
+      }
+    ],
+    "agent_trace_id": "TRACE-20260520-185040-988A2B",
+    "confidence_score": 0.98
+  },
+  "status": "success"
+}

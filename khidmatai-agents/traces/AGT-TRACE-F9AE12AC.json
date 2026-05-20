@@ -1,0 +1,31 @@
+{
+  "artifact_id": "AGT-04-20260520-220430",
+  "agent": "BookingAgent",
+  "timestamp": "2026-05-20T22:04:30.818219Z",
+  "model": "deterministic",
+  "output": {
+    "booking_id": "BKG-20260520-BB527D",
+    "status": "confirmed",
+    "receipt": {
+      "booking_id": "BKG-20260520-BB527D",
+      "provider_id": "prov-456",
+      "provider_name": "zxc",
+      "service": "Electrician",
+      "slot": "Now",
+      "location": "G-13, Islamabad",
+      "quote_pkr": 1500,
+      "quote_breakdown": {
+        "base_rate": 1500
+      },
+      "status": "confirmed",
+      "confirmation_sent": true,
+      "reminder_scheduled": "2026-05-21T07:04:30.818219Z",
+      "agent_trace_id": "AGT-TRACE-F9AE12AC"
+    },
+    "reminder_time": "2026-05-21T07:04:30.818219Z",
+    "agent_trace_id": "AGT-TRACE-F9AE12AC"
+  },
+  "confidence_score": 1.0,
+  "reasoning": "Slot locked for zxc at Now. No conflict detected. Booking ID: BKG-20260520-BB527D.",
+  "duration_ms": 0
+}

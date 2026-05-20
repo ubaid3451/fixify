@@ -1,0 +1,212 @@
+{
+  "trace_id": "TRACE-20260520-134405-9F73DE",
+  "user_input": "Plumber in G-13, Islamabad",
+  "user_id": "USR-001",
+  "started_at": "2026-05-20T13:44:05.408540Z",
+  "duration_ms": 21688,
+  "artifacts": [
+    {
+      "artifact_id": "AGT-01-20260520-134412",
+      "agent": "IntentAgent",
+      "timestamp": "2026-05-20T13:44:12.426127Z",
+      "model": "gemini-1.5-flash",
+      "input": "Plumber in G-13, Islamabad",
+      "output": {
+        "service_type": "Plumber",
+        "location_text": "G-13, Islamabad",
+        "time_expression": "",
+        "urgency_level": "medium",
+        "budget_sensitivity": "medium",
+        "issue_severity": "moderate",
+        "confidence_score": 0.95,
+        "detected_language": "english",
+        "clarifying_question": null
+      },
+      "confidence_score": 0.95,
+      "reasoning": "Detected language: english. Service: Plumber. Location: G-13, Islamabad.",
+      "duration_ms": 7017
+    },
+    {
+      "artifact_id": "AGT-02-20260520-134427",
+      "agent": "MatchingAgent",
+      "timestamp": "2026-05-20T13:44:27.095412Z",
+      "model": "gemini-1.5-flash",
+      "input_intent": {
+        "service_type": "Plumber",
+        "location_text": "G-13, Islamabad",
+        "time_expression": "",
+        "urgency_level": "medium",
+        "budget_sensitivity": "medium",
+        "issue_severity": "moderate",
+        "confidence_score": 0.95,
+        "detected_language": "english",
+        "clarifying_question": null
+      },
+      "geocoded": {
+        "lat": 33.6844,
+        "lng": 73.0479,
+        "area": "G-13, Islamabad"
+      },
+      "providers_evaluated": 25,
+      "output": [
+        {
+          "provider_id": "PRV-0103",
+          "name": "G-13 Plumbing Masters",
+          "distance_km": 0.3,
+          "travel_time_min": 1,
+          "rating": 4.5,
+          "reviews_count": 167,
+          "available_slot": "10:00 AM",
+          "match_score": 0.98,
+          "reasoning": "Ranked #1 with 98% match score — 0.3km away, rating 4.5/5.",
+          "base_rate_pkr": 900,
+          "area": "G-13, Islamabad",
+          "quote_pkr": 1000,
+          "quote_breakdown": {
+            "base_rate": 900,
+            "distance": 0,
+            "urgency": 100,
+            "discount": 0
+          }
+        },
+        {
+          "provider_id": "PRV-0114",
+          "name": "Fast Flow Plumbing",
+          "distance_km": 3.4,
+          "travel_time_min": 11,
+          "rating": 4.2,
+          "reviews_count": 44,
+          "available_slot": "10:00 AM",
+          "match_score": 0.91,
+          "reasoning": "Fast Flow Plumbing is ranked #2 due to its excellent 91% match for your service request and strong 4.2-star customer rating.",
+          "base_rate_pkr": 800,
+          "area": "F-7, Islamabad",
+          "quote_pkr": 970,
+          "quote_breakdown": {
+            "base_rate": 800,
+            "distance": 70,
+            "urgency": 100,
+            "discount": 0
+          }
+        },
+        {
+          "provider_id": "PRV-0158",
+          "name": "Home Tutor Sana",
+          "distance_km": 0.0,
+          "travel_time_min": 0,
+          "rating": 4.7,
+          "reviews_count": 123,
+          "available_slot": "10:00 AM",
+          "match_score": 0.84,
+          "reasoning": "Ranked #3 with 84% match score — 0.0km away, rating 4.7/5.",
+          "base_rate_pkr": 1200,
+          "area": "G-13, Islamabad",
+          "quote_pkr": 1300,
+          "quote_breakdown": {
+            "base_rate": 1200,
+            "distance": 0,
+            "urgency": 100,
+            "discount": 0
+          }
+        }
+      ],
+      "confidence_score": 0.98,
+      "reasoning": "Evaluated 25 providers. Top match: G-13 Plumbing Masters with score 0.98.",
+      "duration_ms": 14669
+    },
+    {
+      "artifact_id": "AGT-03-20260520-134427",
+      "agent": "PricingAgent",
+      "timestamp": "2026-05-20T13:44:27.097427Z",
+      "model": "formula",
+      "output": {
+        "quote_pkr": 1000,
+        "quote_breakdown": {
+          "base_rate": 900,
+          "distance": 0,
+          "urgency": 100,
+          "discount": 0
+        },
+        "budget_alternative": null
+      },
+      "confidence_score": 0.95,
+      "reasoning": "Base 900 PKR + distance surcharge 0 + urgency 100 + discount 0 = 1000 PKR.",
+      "duration_ms": 0
+    }
+  ],
+  "response": {
+    "intent": {
+      "service_type": "Plumber",
+      "location": "G-13, Islamabad",
+      "time": "",
+      "urgency_level": "medium",
+      "budget_sensitivity": "medium",
+      "confidence_score": 0.95
+    },
+    "providers": [
+      {
+        "provider_id": "PRV-0103",
+        "name": "G-13 Plumbing Masters",
+        "distance_km": 0.3,
+        "travel_time_min": 1,
+        "rating": 4.5,
+        "reviews_count": 167,
+        "available_slot": "10:00 AM",
+        "match_score": 0.98,
+        "reasoning": "Ranked #1 with 98% match score — 0.3km away, rating 4.5/5.",
+        "base_rate_pkr": 900,
+        "area": "G-13, Islamabad",
+        "quote_pkr": 1000,
+        "quote_breakdown": {
+          "base_rate": 900,
+          "distance": 0,
+          "urgency": 100,
+          "discount": 0
+        }
+      },
+      {
+        "provider_id": "PRV-0114",
+        "name": "Fast Flow Plumbing",
+        "distance_km": 3.4,
+        "travel_time_min": 11,
+        "rating": 4.2,
+        "reviews_count": 44,
+        "available_slot": "10:00 AM",
+        "match_score": 0.91,
+        "reasoning": "Fast Flow Plumbing is ranked #2 due to its excellent 91% match for your service request and strong 4.2-star customer rating.",
+        "base_rate_pkr": 800,
+        "area": "F-7, Islamabad",
+        "quote_pkr": 970,
+        "quote_breakdown": {
+          "base_rate": 800,
+          "distance": 70,
+          "urgency": 100,
+          "discount": 0
+        }
+      },
+      {
+        "provider_id": "PRV-0158",
+        "name": "Home Tutor Sana",
+        "distance_km": 0.0,
+        "travel_time_min": 0,
+        "rating": 4.7,
+        "reviews_count": 123,
+        "available_slot": "10:00 AM",
+        "match_score": 0.84,
+        "reasoning": "Ranked #3 with 84% match score — 0.0km away, rating 4.7/5.",
+        "base_rate_pkr": 1200,
+        "area": "G-13, Islamabad",
+        "quote_pkr": 1300,
+        "quote_breakdown": {
+          "base_rate": 1200,
+          "distance": 0,
+          "urgency": 100,
+          "discount": 0
+        }
+      }
+    ],
+    "agent_trace_id": "TRACE-20260520-134405-9F73DE",
+    "confidence_score": 0.98
+  },
+  "status": "success"
+}

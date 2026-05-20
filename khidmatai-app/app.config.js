@@ -9,14 +9,14 @@ export default {
     slug: 'Fixify-app',
     version: '1.0.0',
     orientation: 'portrait',
-    icon: './assets/images/icon.png',
-    scheme: 'Fixify',
+    icon: './assets/images/logo.png',
+    scheme: 'fixify',
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
     ios: { supportsTablet: true },
     android: {
       adaptiveIcon: {
-        foregroundImage: './assets/images/adaptive-icon.png',
+        foregroundImage: './assets/images/logo.png',
         backgroundColor: '#0D0F14',
       },
       package: 'com.Fixify.app',
@@ -24,13 +24,13 @@ export default {
     web: {
       bundler: 'metro',
       output: 'static',
-      favicon: './assets/images/favicon.png',
+      favicon: './assets/images/logo.png',
     },
     plugins: [
       'expo-router',
       [
         'expo-splash-screen',
-        { image: './assets/images/splash-icon.png', imageWidth: 200, resizeMode: 'contain', backgroundColor: '#0D0F14' },
+        { image: './assets/images/logo.png', imageWidth: 200, resizeMode: 'contain', backgroundColor: '#0D0F14' },
       ],
       'expo-speech-recognition',
     ],

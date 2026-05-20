@@ -1,0 +1,216 @@
+{
+  "trace_id": "TRACE-20260520-110044-C0A18C",
+  "user_input": "AC bilkul kaam nahi kar raha, jaldi technician chahiye G-13 mein, sasta ho",
+  "user_id": "USR-TEST-01",
+  "started_at": "2026-05-20T11:00:44.033944Z",
+  "duration_ms": 21322,
+  "artifacts": [
+    {
+      "artifact_id": "AGT-01-20260520-110059",
+      "agent": "IntentAgent",
+      "timestamp": "2026-05-20T11:00:59.503048Z",
+      "model": "gemini-1.5-flash",
+      "input": "AC bilkul kaam nahi kar raha, jaldi technician chahiye G-13 mein, sasta ho",
+      "output": {
+        "service_type": "AC Repair",
+        "location_text": "G-13",
+        "time_expression": "as soon as possible",
+        "urgency_level": "emergency",
+        "budget_sensitivity": "high",
+        "issue_severity": "severe",
+        "confidence_score": 0.95,
+        "detected_language": "roman_urdu",
+        "clarifying_question": null
+      },
+      "confidence_score": 0.95,
+      "reasoning": "Detected language: roman_urdu. Service: AC Repair. Location: G-13.",
+      "duration_ms": 15469
+    },
+    {
+      "artifact_id": "AGT-02-20260520-110105",
+      "agent": "MatchingAgent",
+      "timestamp": "2026-05-20T11:01:05.356698Z",
+      "model": "gemini-1.5-flash",
+      "input_intent": {
+        "service_type": "AC Repair",
+        "location_text": "G-13",
+        "time_expression": "as soon as possible",
+        "urgency_level": "emergency",
+        "budget_sensitivity": "high",
+        "issue_severity": "severe",
+        "confidence_score": 0.95,
+        "detected_language": "roman_urdu",
+        "clarifying_question": null
+      },
+      "geocoded": {
+        "lat": 33.6844,
+        "lng": 73.0479,
+        "area": "G-13"
+      },
+      "providers_evaluated": 25,
+      "output": [
+        {
+          "provider_id": "PRV-0042",
+          "name": "Ali AC Services",
+          "distance_km": 0.0,
+          "travel_time_min": 0,
+          "rating": 4.7,
+          "reviews_count": 136,
+          "available_slot": "10:00 AM",
+          "match_score": 0.95,
+          "reasoning": "Ali AC Services is ranked #1 due to its perfect 0.0km proximity and high 0.95 match score for this request, further supported by its excellent 4.7 customer rating.",
+          "base_rate_pkr": 1500,
+          "area": "G-13, Islamabad",
+          "quote_pkr": 1900,
+          "quote_breakdown": {
+            "base_rate": 1500,
+            "distance": 0,
+            "urgency": 600,
+            "discount": -200
+          }
+        },
+        {
+          "provider_id": "PRV-0290",
+          "name": "Bilal AC & Refrigeration",
+          "distance_km": 2.3,
+          "travel_time_min": 8,
+          "rating": 4.6,
+          "reviews_count": 110,
+          "available_slot": "10:00 AM",
+          "match_score": 0.94,
+          "reasoning": "Ranked #2 with 94% match score — 2.3km away, rating 4.6/5.",
+          "base_rate_pkr": 1400,
+          "area": "G-9, Islamabad",
+          "quote_pkr": 1814,
+          "quote_breakdown": {
+            "base_rate": 1400,
+            "distance": 14,
+            "urgency": 600,
+            "discount": -200
+          }
+        },
+        {
+          "provider_id": "PRV-0012",
+          "name": "Khan HVAC Solutions",
+          "distance_km": 1.5,
+          "travel_time_min": 5,
+          "rating": 4.4,
+          "reviews_count": 89,
+          "available_slot": "10:00 AM",
+          "match_score": 0.93,
+          "reasoning": "Ranked #3 with 93% match score — 1.5km away, rating 4.4/5.",
+          "base_rate_pkr": 1300,
+          "area": "G-11, Islamabad",
+          "quote_pkr": 1700,
+          "quote_breakdown": {
+            "base_rate": 1300,
+            "distance": 0,
+            "urgency": 600,
+            "discount": -200
+          }
+        }
+      ],
+      "confidence_score": 0.95,
+      "reasoning": "Evaluated 25 providers. Top match: Ali AC Services with score 0.95.",
+      "duration_ms": 5853
+    },
+    {
+      "artifact_id": "AGT-03-20260520-110105",
+      "agent": "PricingAgent",
+      "timestamp": "2026-05-20T11:01:05.356698Z",
+      "model": "formula",
+      "output": {
+        "quote_pkr": 1900,
+        "quote_breakdown": {
+          "base_rate": 1500,
+          "distance": 0,
+          "urgency": 600,
+          "discount": -200
+        },
+        "budget_alternative": {
+          "label": "Basic Inspection Only",
+          "quote_pkr": 900,
+          "description": "Diagnosis + minor adjustment only. Full repair billed separately."
+        }
+      },
+      "confidence_score": 0.95,
+      "reasoning": "Base 1500 PKR + distance surcharge 0 + urgency 600 + discount -200 = 1900 PKR.",
+      "duration_ms": 0
+    }
+  ],
+  "response": {
+    "intent": {
+      "service_type": "AC Repair",
+      "location": "G-13",
+      "time": "as soon as possible",
+      "urgency_level": "emergency",
+      "budget_sensitivity": "high",
+      "confidence_score": 0.95
+    },
+    "providers": [
+      {
+        "provider_id": "PRV-0042",
+        "name": "Ali AC Services",
+        "distance_km": 0.0,
+        "travel_time_min": 0,
+        "rating": 4.7,
+        "reviews_count": 136,
+        "available_slot": "10:00 AM",
+        "match_score": 0.95,
+        "reasoning": "Ali AC Services is ranked #1 due to its perfect 0.0km proximity and high 0.95 match score for this request, further supported by its excellent 4.7 customer rating.",
+        "base_rate_pkr": 1500,
+        "area": "G-13, Islamabad",
+        "quote_pkr": 1900,
+        "quote_breakdown": {
+          "base_rate": 1500,
+          "distance": 0,
+          "urgency": 600,
+          "discount": -200
+        }
+      },
+      {
+        "provider_id": "PRV-0290",
+        "name": "Bilal AC & Refrigeration",
+        "distance_km": 2.3,
+        "travel_time_min": 8,
+        "rating": 4.6,
+        "reviews_count": 110,
+        "available_slot": "10:00 AM",
+        "match_score": 0.94,
+        "reasoning": "Ranked #2 with 94% match score — 2.3km away, rating 4.6/5.",
+        "base_rate_pkr": 1400,
+        "area": "G-9, Islamabad",
+        "quote_pkr": 1814,
+        "quote_breakdown": {
+          "base_rate": 1400,
+          "distance": 14,
+          "urgency": 600,
+          "discount": -200
+        }
+      },
+      {
+        "provider_id": "PRV-0012",
+        "name": "Khan HVAC Solutions",
+        "distance_km": 1.5,
+        "travel_time_min": 5,
+        "rating": 4.4,
+        "reviews_count": 89,
+        "available_slot": "10:00 AM",
+        "match_score": 0.93,
+        "reasoning": "Ranked #3 with 93% match score — 1.5km away, rating 4.4/5.",
+        "base_rate_pkr": 1300,
+        "area": "G-11, Islamabad",
+        "quote_pkr": 1700,
+        "quote_breakdown": {
+          "base_rate": 1300,
+          "distance": 0,
+          "urgency": 600,
+          "discount": -200
+        }
+      }
+    ],
+    "agent_trace_id": "TRACE-20260520-110044-C0A18C",
+    "confidence_score": 0.95
+  },
+  "status": "success"
+}

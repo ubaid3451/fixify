@@ -14,12 +14,7 @@ TRACES_DIR = Path(__file__).parent / "traces"
 TRACES_DIR.mkdir(exist_ok=True)
 
 # --- Mock provider data for standalone testing ---
-MOCK_PROVIDERS = [
-    {"provider_id":"PRV-0042","name":"Ali AC Services","category":["AC Repair","HVAC"],"specialization_level":"advanced","lat":33.6844,"lng":73.0479,"area":"G-13, Islamabad","rating":4.7,"review_count":134,"reviews_last_30_days":12,"on_time_score":0.91,"cancellation_rate":0.04,"base_rate_pkr":1500,"capacity_per_day":3,"capacity_remaining":3,"verified":True,"is_suspended":False},
-    {"provider_id":"PRV-0012","name":"Khan HVAC Solutions","category":["AC Repair","HVAC"],"specialization_level":"intermediate","lat":33.6920,"lng":73.0610,"area":"G-11, Islamabad","rating":4.4,"review_count":89,"reviews_last_30_days":8,"on_time_score":0.82,"cancellation_rate":0.07,"base_rate_pkr":1300,"capacity_per_day":4,"capacity_remaining":4,"verified":True,"is_suspended":False},
-    {"provider_id":"PRV-0031","name":"Raja Cooling Systems","category":["AC Repair","AC Installation"],"specialization_level":"advanced","lat":33.7050,"lng":73.0340,"area":"F-10, Islamabad","rating":4.6,"review_count":201,"reviews_last_30_days":18,"on_time_score":0.88,"cancellation_rate":0.03,"base_rate_pkr":1700,"capacity_per_day":3,"capacity_remaining":3,"verified":True,"is_suspended":False},
-    {"provider_id":"PRV-0290","name":"Bilal AC & Refrigeration","category":["AC Repair","Refrigerator Repair"],"specialization_level":"advanced","lat":33.6960,"lng":73.0690,"area":"G-9, Islamabad","rating":4.6,"review_count":110,"reviews_last_30_days":10,"on_time_score":0.89,"cancellation_rate":0.04,"base_rate_pkr":1400,"capacity_per_day":4,"capacity_remaining":4,"verified":True,"is_suspended":False},
-]
+MOCK_PROVIDERS = []
 
 
 def save_trace(trace_id: str, data: dict):
@@ -55,7 +50,7 @@ def run_pipeline(user_input: str, user_id: str = "USR-001", providers: list = No
         }
 
     # --- AGT-02: Matching Agent ---
-    provider_list = providers or MOCK_PROVIDERS
+    provider_list = providers if providers is not None else MOCK_PROVIDERS
     print(f"[{trace_id}] AGT-02 MatchingAgent STARTED — {len(provider_list)} providers")
     matching_artifact = matching_agent.run(intent, provider_list)
     all_artifacts.append(matching_artifact)

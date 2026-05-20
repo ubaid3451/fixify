@@ -27,7 +27,14 @@ def submit_dispute(body: DisputeRequest, db: Session = Depends(get_db)):
         from agents.dispute_agent import run as dispute_run
         artifact = dispute_run(body.booking_id, body.dispute_type, body.details)
         output = artifact["output"]
-    except ImportError:
+        
+        # Save dispute agent trace log to /traces/
+        traces_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "khidmatai-agents", "traces"))
+        os.makedirs(traces_dir, exist_ok=True)
+        with open(os.path.join(traces_dir, f"{output['dispute_id']}.json"), "w", encoding="utf-8") as f:
+            import json
+            json.dump(artifact, f, indent=2, ensure_ascii=False)
+    except Exception as e:
         # Fallback without agent
         dispute_id = f"DSP-{str(uuid.uuid4())[:8].upper()}"
         output = {
@@ -39,6 +46,24 @@ def submit_dispute(body: DisputeRequest, db: Session = Depends(get_db)):
             "refund_pkr": 0,
             "action_taken": "review",
         }
+
+    # Apply database changes based on dispute type
+    booking = db.query(Booking).filter(Booking.booking_id == body.booking_id).first()
+    if booking:
+        provider = db.query(Provider).filter(Provider.provider_id == booking.provider_id).first()
+        if provider:
+            if body.dispute_type in ("no_show", "cancellation"):
+                booking.status = "cancelled"
+                delta = 0.10 if body.dispute_type == "no_show" else 0.15
+                provider.cancellation_rate = round(provider.cancellation_rate + delta, 2)
+                # Blacklist threshold: cancellation_rate > 0.3 -> suspend provider
+                if provider.cancellation_rate > 0.3:
+                    provider.is_suspended = True
+            elif body.dispute_type == "quality":
+                booking.status = "disputed"
+                provider.rating = max(1.0, round(provider.rating - 0.2, 2))
+            elif body.dispute_type == "price_disagreement":
+                booking.status = "disputed"
 
     dispute = Dispute(
         dispute_id=output["dispute_id"],

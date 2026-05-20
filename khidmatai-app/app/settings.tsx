@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Switch, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Switch, Alert, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, typography, spacing, radius } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { User, Globe, Moon, Bell, ShieldCheck, Question, SignOut, CaretRight, ArrowLeft } from 'phosphor-react-native';
 import { userStore } from '@/services/store';
 import { useRouter } from 'expo-router';
+import { api } from '@/services/api';
 
 export default function SettingsScreen() {
   const router = useRouter();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? colors.dark : colors.light;
   
+  const user = userStore.getUser();
+  const isProvider = user && user.role !== 'user';
+  const [serviceFee, setServiceFee] = useState(user?.serviceFee || '1000');
   const [notifications, setNotifications] = useState(true);
 
   const toggleDarkMode = (value: boolean) => {
@@ -120,6 +124,65 @@ export default function SettingsScreen() {
             <SettingRow icon={ShieldCheck} title="Privacy & Security" onPress={handlePrivacyPress} />
           </View>
         </View>
+
+        {isProvider && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>Provider Configuration</Text>
+            <View style={[styles.card, { backgroundColor: theme.bgSurface, padding: spacing.md }]}>
+              <Text style={{ ...typography.subtitle, color: theme.textPrimary, marginBottom: spacing.xs, fontWeight: 'bold' }}>Service Visit Fee (PKR)</Text>
+              <Text style={{ ...typography.small, color: theme.textSecondary, marginBottom: spacing.sm }}>
+                Set your standard base service charge. This rate will be proposed to clients for incoming requests.
+              </Text>
+              <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
+                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: theme.border, borderRadius: radius.sm, paddingHorizontal: spacing.sm, height: 44 }}>
+                  <Text style={{ ...typography.body, color: theme.textSecondary, marginRight: spacing.xs }}>Rs.</Text>
+                  <TextInput
+                    style={{ flex: 1, color: theme.textPrimary, ...typography.body, height: '100%' }}
+                    value={serviceFee}
+                    onChangeText={setServiceFee}
+                    keyboardType="numeric"
+                    placeholder="Enter fee amount..."
+                    placeholderTextColor={theme.textDisabled}
+                  />
+                </View>
+                <TouchableOpacity
+                  style={{ height: 44, paddingHorizontal: spacing.lg, borderRadius: radius.sm, backgroundColor: theme.accentPrimary, justifyContent: 'center', alignItems: 'center' }}
+                  onPress={() => {
+                    if (!serviceFee || isNaN(Number(serviceFee))) {
+                      Alert.alert("Invalid Amount", "Please enter a valid numeric service fee.");
+                      return;
+                    }
+                    if (user) {
+                      userStore.setUser({ ...user, serviceFee });
+                      
+                      let categoryName = '';
+                      if (user.role === 'ac_repair') categoryName = 'AC Repair';
+                      else if (user.role === 'plumber') categoryName = 'Plumber';
+                      else if (user.role === 'electrician') categoryName = 'Electrician';
+                      else if (user.role === 'mechanic') categoryName = 'Mechanic';
+                      else categoryName = user.role;
+
+                      api.registerProvider({
+                        provider_id: `prov-${user.cnic}`,
+                        name: user.name,
+                        category: [categoryName],
+                        area: 'G-13, Islamabad',
+                        base_rate_pkr: Number(serviceFee),
+                      }).then(() => {
+                        Alert.alert("Success", `Service fee updated to PKR ${serviceFee} and synchronized to server!`);
+                      }).catch(err => {
+                        console.warn("Failed to sync updated service fee to backend:", err);
+                        Alert.alert("Success", `Service fee updated locally to PKR ${serviceFee}.`);
+                      });
+                    }
+                  }}
+                >
+                  <Text style={{ ...typography.small, color: colors.dark.bgBase, fontWeight: 'bold' }}>Save Fee</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        )}
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>Preferences</Text>

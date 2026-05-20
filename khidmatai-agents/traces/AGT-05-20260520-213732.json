@@ -1,0 +1,23 @@
+{
+  "artifact_id": "AGT-05-20260520-213732",
+  "agent": "FollowUpAgent",
+  "timestamp": "2026-05-20T21:37:32.820807Z",
+  "model": "scheduler",
+  "output": {
+    "booking_id": "BKG-20260520-82455D",
+    "reminder_sent": true,
+    "reminder_time": "2026-05-20T20:37:32.820807Z",
+    "en_route_update_sent": true,
+    "provider_eta_min": 8,
+    "status": "en_route",
+    "updates": [
+      "20:37 Reminder sent to user ✓",
+      "21:35 zxc confirmed — en route ✓",
+      "21:37 Estimated arrival: 8 minutes"
+    ],
+    "feedback_request_scheduled": "2026-05-20T23:37:32.820807Z"
+  },
+  "confidence_score": 1.0,
+  "reasoning": "Reminder dispatched. zxc is en route. Feedback request scheduled post-completion.",
+  "duration_ms": 0
+}

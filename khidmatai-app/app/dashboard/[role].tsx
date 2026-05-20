@@ -98,8 +98,8 @@ export default function DynamicDashboard() {
       ],
       actions: [
         { name: 'Active Jobs', route: '/(tabs)/bookings', icon: ListChecks },
-        { name: 'Earning History', route: '/(tabs)/settings', icon: ChartLineUp },
-        { name: 'Profile Settings', route: '/(tabs)/settings', icon: User },
+        { name: 'Earning History', route: '/(tabs)/bookings', icon: ChartLineUp },
+        { name: 'Profile Settings', route: '/settings', icon: User },
       ]
     },
     plumber: {
@@ -114,7 +114,7 @@ export default function DynamicDashboard() {
       ],
       actions: [
         { name: 'Active Jobs', route: '/(tabs)/bookings', icon: ListChecks },
-        { name: 'History', route: '/(tabs)/settings', icon: ChartLineUp },
+        { name: 'History', route: '/(tabs)/bookings', icon: ChartLineUp },
       ]
     },
     mechanic: {
@@ -129,7 +129,7 @@ export default function DynamicDashboard() {
       ],
       actions: [
         { name: 'Active Jobs', route: '/(tabs)/bookings', icon: ListChecks },
-        { name: 'History', route: '/(tabs)/settings', icon: ChartLineUp },
+        { name: 'History', route: '/(tabs)/bookings', icon: ChartLineUp },
       ]
     },
     ac_repair: {
@@ -144,7 +144,7 @@ export default function DynamicDashboard() {
       ],
       actions: [
         { name: 'Active Jobs', route: '/(tabs)/bookings', icon: ListChecks },
-        { name: 'History', route: '/(tabs)/settings', icon: ChartLineUp },
+        { name: 'History', route: '/(tabs)/bookings', icon: ChartLineUp },
       ]
     }
   };

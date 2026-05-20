@@ -98,5 +98,18 @@ export const api = {
       body: JSON.stringify({ booking_id: bookingId, dispute_type: disputeType, details }),
     });
   },
+
+  registerProvider: async (provider: {
+    provider_id: string;
+    name: string;
+    category: string[];
+    area: string;
+    base_rate_pkr: number;
+  }) => {
+    return await apiFetch<any>('/providers', {
+      method: 'POST',
+      body: JSON.stringify(provider),
+    });
+  },
 };
 

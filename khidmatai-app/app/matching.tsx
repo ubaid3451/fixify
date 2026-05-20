@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { colors, typography, spacing, radius } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+
 import { ArrowLeft, Star, CheckCircle, Warning } from 'phosphor-react-native';
 import { api, Provider, RequestResponse } from '@/services/api';
 import AgentReasoningBanner from '@/components/AgentReasoningBanner';
@@ -163,9 +163,8 @@ export default function MatchingScreen() {
           </View>
         ) : (
           data.providers.map((provider, index) => (
-            <Animated.View 
+            <View 
               key={provider.provider_id} 
-              entering={FadeInDown.delay(index * 80).duration(300)}
               style={[styles.providerCard, { backgroundColor: theme.bgSurface }]}
             >
               {index === 0 && (
@@ -198,26 +197,36 @@ export default function MatchingScreen() {
 
               <TouchableOpacity 
                 style={[styles.selectButton, { backgroundColor: theme.accentPrimary }]}
-                onPress={() => {
-                  const currentUser = userStore.getUser() || { name: 'Demo Customer', phone: '0300-1234567', location: 'G-13, Islamabad' };
-                  const newReq = userStore.addRequest({
-                    providerId: provider.provider_id,
-                    providerName: provider.name,
-                    customerName: currentUser.name,
-                    customerPhone: currentUser.phone,
-                    service: service || 'AC Repair',
-                    location: currentUser.location || location || 'G-13, Islamabad',
-                    quote: provider.quote_pkr.toString()
-                  });
-                  router.push({
-                    pathname: '/status',
-                    params: { bookingId: newReq.id }
-                  });
+                onPress={async () => {
+                  try {
+                    const currentUser = userStore.getUser() || { name: 'Demo Customer', phone: '0300-1234567', location: 'G-13, Islamabad' };
+                    // Actually call the backend to create the booking
+                    const res = await api.book(provider.provider_id, provider.available_slot, currentUser.phone, provider.quote_pkr);
+                    
+                    const newReq = userStore.addRequest({
+                      id: res.booking_id,
+                      providerId: provider.provider_id,
+                      providerName: provider.name,
+                      customerName: currentUser.name,
+                      customerPhone: currentUser.phone,
+                      service: service || 'AC Repair',
+                      location: currentUser.location || location || 'G-13, Islamabad',
+                      quote: provider.quote_pkr.toString()
+                    });
+                    
+                    router.push({
+                      pathname: '/status',
+                      params: { bookingId: newReq.id }
+                    });
+                  } catch (err: any) {
+                    console.error("Booking failed:", err);
+                    alert("Failed to book service: " + (err.message || "Network error"));
+                  }
                 }}
               >
                 <Text style={[styles.selectButtonText, { color: colors.dark.bgBase }]}>Select →</Text>
               </TouchableOpacity>
-            </Animated.View>
+            </View>
           ))
         )}
       </ScrollView>

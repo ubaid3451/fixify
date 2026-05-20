@@ -1,9 +1,9 @@
 # Fixify — Agentic AI Service Orchestrator for Pakistan's Informal Economy
-### Google Antigravity · Multi-Agent Control Plane · React Native (Expo) · FastAPI
+### Google Antigravity · Multi-Agent Control Plane · React Native (Expo) · FastAPI · SQLite
 
-Fixify is a state-of-the-art **Agentic AI Service Orchestrator** tailored for Pakistan's informal service sector. By utilizing a **7-agent autonomous pipeline** powered by Google Gemini and Google Antigravity control principles, Fixify matches clients submitting raw multilingual text or voice (Roman Urdu, Urdu, or English) with highly specialized local service providers (AC technicians, plumbers, electricians, mechanics, etc.).
+Fixify is a state-of-the-art **Agentic AI Service Orchestrator** designed for Pakistan's informal service sector. By utilizing a **7-agent autonomous pipeline** orchestrated via Google Antigravity and Gemini Pro, Fixify matches client requests submitted in Roman Urdu, Urdu, or English (and code-switched mixtures) with specialized local service providers (AC technicians, plumbers, electricians, tutors, etc.).
 
-Unlike traditional matching systems, every phase of the service lifecycle — from intent classification and multi-factor ranking to dynamic pricing quotes, slot conflict resolution, simulated en-route tracking, feedback processing, and dispute handling — is driven by independent, traceable AI agents.
+Every phase of the service lifecycle — from intent parsing and multi-factor ranking to dynamic pricing, booking slot resolution, simulated en-route tracking, feedback processing, and dispute handling — is driven by independent, traceable AI agents.
 
 ---
 
@@ -11,104 +11,96 @@ Unlike traditional matching systems, every phase of the service lifecycle — fr
 
 ```
 /
-├── Fixify-app/          # Mobile Frontend (React Native + Expo Router)
-├── Fixify-server/       # REST Backend (FastAPI, SQLite Database & Seeding)
-├── Fixify-agents/       # Agentic Layer (Google Antigravity Pipelines & Traces)
-└── docs/                   # Architectural Spec, Specs & Dev Sprint Plans
+├── khidmatai-app/          # Mobile Frontend (React Native + Expo Router)
+├── khidmatai-server/       # REST Backend (FastAPI, SQLite Database & Seeding)
+├── khidmatai-agents/       # Agentic Layer (Google Antigravity Pipelines & Traces)
+├── docs/                   # Architectural Spec, Specs & Dev Sprint Plans
+└── antigravity_traces_and_logs.zip # Compressed development artifacts & trace logs
 ```
 
 ---
 
-## 2. Global System Architecture
+## 2. Architecture & Design
 
-```
-         [ Expo Mobile App ]
-                 │
-                 │ HTTP REST (JSON)
-                 ▼
-         [ FastAPI Server ] ───→ [ SQLite DB (Fixify.db) ]
-                 │
-                 │ Python Orchestrator Execution
-                 ▼
-      [ Google Antigravity Control Plane ]
-                 │
-        ┌────────┼────────┬────────┐
-        ▼        ▼        ▼        ▼
-     AGT-01   AGT-02   AGT-03   AGT-04 ... AGT-07
-     Intent  Matching  Pricing  Booking    Fallback
-        │
-        ▼
-   /traces/*.json (Execution Footprints for Judges)
-```
+### Frontend (Mobile App)
+- **Framework**: React Native + Expo (using Expo Router for file-based routing).
+- **Styling**: Vanilla React Native styles implementing the design system (theme tokens, dark mode/light mode, custom fonts, rounded corners).
+- **Map & Platform Splitting**: 
+  - Resolves standard native package import crashes on web browsers by splitting the map component into platform-specific wrappers.
+  - Native builds compile with standard `react-native-maps`.
+  - Web builds compile with a simulated **High-Tech HUD Web dashboard** (`LiveMap.web.tsx`) featuring animated vector paths, GPS coordinate lists, and pulsing status cards.
+- **State Store**: Managed locally using a persistent store with automatic `window.localStorage` fallback when loaded in web browsers to avoid AsyncStorage warnings.
+
+### Backend (Server)
+- **Framework**: FastAPI (Python 3.10+).
+- **Database**: SQLite (configured with standard tables and automatic database seeding of 50+ mock service providers located in major sectors like G-13, G-11, F-10, G-9).
+- **Status Simulator**: An active background/time-based status progression simulator that updates booking states dynamically over elapsed seconds (`pending` ➔ `en_route` ➔ `accepted` ➔ `completed`) so that the frontend can demonstrate polling updates end-to-end.
 
 ---
 
-## 3. Quick Start & Execution Guide
+## 3. Mock & Real APIs Used
 
-Ensure you have your environment variables configured before running the system.
-
-### Step 1: Run the Backend Server
-Initialize the FastAPI server. On first run, it will automatically create SQLite tables and seed **50+ mock service providers** across Islamabad areas (G-13, G-11, F-10, G-9):
-
-```powershell
-cd Fixify-server
-# Activate your python virtual environment
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-
-# Start the development server
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
-*   **API Docs**: Accessible locally at `http://localhost:8000/docs`
-*   **Health Status Check**: `http://localhost:8000/health`
-
-### Step 2: Configure & Test the Agent Pipeline
-Ensure your Gemini API key is configured. You can test the end-to-end multi-agent pipeline from the command line:
-
-```powershell
-cd Fixify-agents
-pip install -r requirements.txt
-
-# Run the standalone orchestrator pipeline
-python orchestrator.py "AC bilkul kaam nahi kar raha, kal subah G-13 mein technician chahiye, budget zyada nahi hai"
-```
-*   Each run writes a detailed JSON trace file directly to `Fixify-agents/traces/`.
-*   Refer to the [Agent Trace Guide](file:///e:/Projects/Mobile%20App/Fixify-agents/AGENT_TRACE_GUIDE.md) to inspect trace schemas.
-
-### Step 3: Run the Mobile Frontend
-Launch the React Native app. Ensure your laptop's local IP address is configured in `Fixify-app/.env` so that a physical testing device can communicate with your backend server:
-
-```powershell
-cd Fixify-app
-npm install
-
-# Start the Expo developer client
-npx expo start
-```
-*   Press `a` to load on an Android emulator or `i` for iOS.
-*   Scan the QR code with **Expo Go** on a physical device on the same local network for full physical device validation.
+1. **Google Maps Distance Matrix & Geocoding APIs**: Used to calculate real-world provider distances, road travel times, and convert local Pakistani sector names to latitude/longitude coordinates.
+2. **FastAPI Endpoints (Contract Aligned)**:
+   - `POST /request/submit`: Takes customer query text, runs the translation/intent agent, and returns parsed location, urgency, and category.
+   - `POST /booking/create`: Runs the Matching and Booking Agents to select the best provider and lock the slot.
+   - `GET /booking/status/{booking_id}`: Simulates real-time provider movement, status updates, and dynamic ETAs.
+   - `POST /dispute/submit`: Submits complaints to the Dispute Agent, updating provider ratings or issuing suspensions.
+   - `GET /providers/{provider_id}`: Inspects rating profiles, suspension status, and base configurations.
 
 ---
 
 ## 4. Multi-Agent Control Plane Overview
 
+Fixify runs 7 distinct agents to manage the orchestration workflow. Each agent outputs its `confidence_score` and `reasoning` and logs trace footprints:
+
 | Agent ID | Agent Name | Primary Responsibility | Deciding Mode |
 | :--- | :--- | :--- | :--- |
-| `AGT-01` | **Intent Agent** | Classifies code-switched text/voice inputs. Extracts location, urgency, and budget. | Plan Mode |
-| `AGT-02` | **Matching Agent** | Ranks available providers using a weighted 8-factor formula. Writes reasoning strings. | Plan Mode |
-| `AGT-03` | **Pricing Agent** | Computes complex quote breakdowns including base, distance, and urgency adjustments. | Fast Mode |
-| `AGT-04` | **Booking Agent** | Handles slot conflict locking, calendar checks, and generates confirmation receipts. | Plan Mode |
-| `AGT-05` | **Follow-Up Agent** | Driving background status schedules, ETA estimates, and en-route log updates. | Fast Mode (Async) |
-| `AGT-06` | **Dispute Agent** | Manages complaints (no-shows, overcharges), updates cancellation rates, flags ratings. | Plan Mode |
-| `AGT-07` | **Fallback Agent** | Activates on Maps API timeouts, coordinate fallbacks, and low-confidence clarifications. | Fast Mode |
+| `AGT-01` | **Intent Agent** | Classifies code-switched Roman Urdu/English text. Extracts category, sector, urgency, and budget. | Plan Mode |
+| `AGT-02` | **Matching Agent** | Ranks providers using a weighted 8-factor score (distance, availability, rating, fee, etc.). | Plan Mode |
+| `AGT-03` | **Pricing Agent** | Computes itemized pricing quotes (base visit fee + distance surcharge + urgency surge). | Fast Mode |
+| `AGT-04` | **Booking Agent** | Validates calendar slots, prevents double bookings, and creates booking records. | Plan Mode |
+| `AGT-05` | **Follow-Up Agent** | Estimates real-time ETAs and manages step-by-step en-route status updates. | Fast Mode (Async) |
+| `AGT-06` | **Dispute Agent** | Reviews no-shows/cancellations, dynamically adjusts ratings, and auto-suspends poor performers. | Plan Mode |
+| `AGT-07` | **Fallback Agent** | Triggers recovery when APIs fail, expanding search radii or prompting clarifying questions. | Fast Mode |
 
 ---
 
-## 5. Stress-Test Scenario Validation
+## 5. Main Fixes & Enhancements Implemented
 
-We have pre-loaded representative execution logs in `Fixify-agents/traces/` to demonstrate the control plane's autonomous error-handling:
+### Web Map Compilation Crash Fixed
+- Isolated native maps imports to prevent web bundle packaging failures. Created an interactive, animated vector-HUD layout for browsers (`LiveMap.web.tsx`) that reflects real-time coordinates, job descriptions, and status checks.
 
-1.  **Low Intent Confidence (`low_confidence_language`)**: If the user submits ambiguous input yielding a confidence score below `0.75`, `AGT-01` populates `clarifying_question` and `AGT-07` redirects the flow to clarify the parameters.
-2.  **No Providers Available (`no_providers`)**: If no local providers are found in the area, `AGT-07` expands the search radius by `5km` increments, checks adjacent time slots, or suggests similar categories.
-3.  **Post-Confirm Cancellations & Disputes**: If a provider fails to show up, `AGT-06` auto-cancels the booking, adjusts the provider's `cancellation_rate` by `+0.1` inside the database, triggers re-matching, and issues a credit adjustment.
+### SafeStorage Web Support
+- Bypassed AsyncStorage crashes on web by writing a fallback router in `services/store.ts` that detects environment flags and swaps to `window.localStorage` seamlessly.
+
+### Provider settings Visit Fee Configuration
+- Added an editable Service Fee field under Settings. Providers can input their base visit rate, which validates and updates the global store in real time, influencing the pricing agent's estimates.
+
+### Provider Booking Navigation
+- Corrected route mismatches in `dashboard/[role].tsx` to seamlessly navigate to the booking history tabs and settings screens.
+
+### Android Application Startup Crash Resolved
+- Fixed a fatal `ClassNotFoundException` on Android devices. Corrected component configurations inside `AndroidManifest.xml` to refer to fully qualified Kotlin classes (`com.Fixify.app.MainApplication` and `com.Fixify.app.MainActivity`) instead of the default relative paths.
+
+---
+
+## 6. Execution Instructions
+
+### Run the Backend Server
+```powershell
+cd khidmatai-server
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+- Interactive API Docs: `http://localhost:8000/docs`
+
+### Run the Mobile Client
+```powershell
+cd khidmatai-app
+npm install
+npm run android
+```
+- Ensure your physical test device is connected via ADB to install and run the APK automatically.

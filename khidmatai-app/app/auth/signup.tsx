@@ -6,6 +6,7 @@ import { colors, typography, spacing, radius } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { ArrowLeft, User, Envelope, IdentificationCard, Phone, Lock } from 'phosphor-react-native';
 import { userStore } from '@/services/store';
+import { api } from '@/services/api';
 
 const ROLES = [
   { id: 'user', name: 'Customer' },
@@ -47,6 +48,25 @@ export default function SignupScreen() {
     if (!result.success) {
       Alert.alert("Registration Failed", result.error || "Duplicate identifier found.");
       return;
+    }
+
+    if (form.role !== 'user') {
+      let categoryName = '';
+      if (form.role === 'ac_repair') categoryName = 'AC Repair';
+      else if (form.role === 'plumber') categoryName = 'Plumber';
+      else if (form.role === 'electrician') categoryName = 'Electrician';
+      else if (form.role === 'mechanic') categoryName = 'Mechanic';
+      else categoryName = form.role;
+
+      api.registerProvider({
+        provider_id: `prov-${form.cnic}`,
+        name: form.name,
+        category: [categoryName],
+        area: 'G-13, Islamabad',
+        base_rate_pkr: 1000,
+      }).catch(err => {
+        console.warn("Failed to sync manually registered provider to backend:", err);
+      });
     }
 
     router.replace(`/dashboard/${form.role}`);

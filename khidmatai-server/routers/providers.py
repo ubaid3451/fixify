@@ -3,6 +3,8 @@ GET /providers, GET /providers/nearby — Provider listing endpoints.
 """
 import json, math
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel
+from typing import List
 from sqlalchemy.orm import Session
 from db.database import get_db
 from db.models import Provider
@@ -70,3 +72,73 @@ def nearby_providers(
         results = [r for r in results if any(cat_lower in c.lower() for c in r["category"])]
     results.sort(key=lambda x: x["distance_km"])
     return results
+
+
+@router.get("/providers/{provider_id}")
+def get_provider(provider_id: str, db: Session = Depends(get_db)):
+    p = db.query(Provider).filter(Provider.provider_id == provider_id).first()
+    if not p:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Provider not found")
+    d = provider_to_dict(p)
+    d["cancellation_rate"] = p.cancellation_rate
+    d["is_suspended"] = p.is_suspended
+    d["capacity_remaining"] = p.capacity_remaining
+    d["capacity_per_day"] = p.capacity_per_day
+    d["risk_score"] = p.risk_score
+    return d
+
+
+class ProviderCreate(BaseModel):
+    provider_id: str
+    name: str
+    category: List[str]
+    area: str
+    base_rate_pkr: int = 1000
+
+
+@router.post("/providers")
+def create_provider(body: ProviderCreate, db: Session = Depends(get_db)):
+    existing = db.query(Provider).filter(Provider.provider_id == body.provider_id).first()
+    if existing:
+        existing.name = body.name
+        existing.category = json.dumps(body.category)
+        existing.area = body.area
+        existing.base_rate_pkr = body.base_rate_pkr
+        db.commit()
+        return {"success": True, "provider_id": body.provider_id, "message": "Updated existing provider"}
+        
+    import random
+    new_provider = Provider(
+        provider_id=body.provider_id,
+        name=body.name,
+        category=json.dumps(body.category),
+        specialization_level="intermediate",
+        lat=33.68 + random.uniform(-0.02, 0.02),
+        lng=73.05 + random.uniform(-0.02, 0.02),
+        area=body.area,
+        rating=5.0,
+        review_count=0,
+        reviews_last_30_days=0,
+        on_time_score=1.0,
+        cancellation_rate=0.0,
+        base_rate_pkr=body.base_rate_pkr,
+        availability=json.dumps({
+            "monday": ["08:00-18:00"],
+            "tuesday": ["08:00-18:00"],
+            "wednesday": ["08:00-18:00"],
+            "thursday": ["08:00-18:00"],
+            "friday": ["08:00-18:00"],
+            "saturday": ["08:00-18:00"]
+        }),
+        capacity_per_day=3,
+        capacity_remaining=3,
+        languages=json.dumps(["Urdu", "English"]),
+        risk_score=0.0,
+        verified=True,
+        is_suspended=False
+    )
+    db.add(new_provider)
+    db.commit()
+    return {"success": True, "provider_id": body.provider_id}
+

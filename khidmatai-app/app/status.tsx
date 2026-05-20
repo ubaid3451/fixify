@@ -5,7 +5,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { colors, typography, spacing, radius } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { ArrowLeft, MapPin, Phone, CaretDown, Check, Warning, Wrench } from 'phosphor-react-native';
-import MapView, { Marker } from 'react-native-maps';
+import LiveMap from '@/components/LiveMap';
 import { api } from '@/services/api';
 import AgentReasoningBanner from '@/components/AgentReasoningBanner';
 
@@ -84,38 +84,86 @@ export default function StatusScreen() {
 
   useEffect(() => {
     const currentUser = userStore.getUser();
+    let pollInterval: any;
+
+    const fetchStatus = async (id: string) => {
+      try {
+        const res = await api.getStatus(id);
+        if (res && res.status) {
+          setActiveRequest((prev: any) => ({
+            ...prev,
+            id: res.booking_id,
+            status: res.status,
+            updates: res.updates,
+            provider_eta_min: res.provider_eta_min,
+            providerName: res.provider_name || prev?.providerName || "Ali AC Services",
+            service: res.service || prev?.service || "AC Repair",
+            location: res.location || prev?.location || "G-13, Islamabad",
+            quote: res.quote_pkr ? res.quote_pkr.toLocaleString() : prev?.quote || "1,800",
+          }));
+        }
+      } catch (err: any) {
+        if (err.message && (err.message.includes('404') || err.message.includes('not found'))) {
+          console.warn("Booking not found (404). Stopping polling.");
+          if (pollInterval) clearInterval(pollInterval);
+          userStore.updateRequestStatus(id, 'completed');
+          router.replace('/');
+        } else {
+          console.error("Error polling booking status:", err);
+        }
+      }
+    };
+
     const updateRequest = () => {
-      if (bookingId) {
-        const req = userStore.getRequests().find(r => r.id === bookingId);
-        if (req) {
-          setActiveRequest(req);
-          return;
+      let currentId = bookingId;
+      if (!currentId && currentUser) {
+        const activeReq = userStore.getActiveRequestForCustomer(currentUser.name);
+        if (activeReq) {
+          currentId = activeReq.id;
         }
       }
 
-      if (currentUser) {
-        const req = userStore.getActiveRequestForCustomer(currentUser.name);
-        if (req) {
-          setActiveRequest(req);
-          return;
+      if (currentId) {
+        const localReq = userStore.getRequests().find(r => r.id === currentId);
+        if (localReq) {
+          setActiveRequest(localReq);
+        } else {
+          setActiveRequest({
+            id: currentId,
+            providerName: "Loading Provider...",
+            service: "Service Request",
+            location: "G-13, Islamabad",
+            quote: "...",
+            status: "pending",
+            provider_eta_min: 15
+          });
         }
+        
+        fetchStatus(currentId);
+        if (pollInterval) clearInterval(pollInterval);
+        pollInterval = setInterval(() => {
+          fetchStatus(currentId);
+        }, 3000);
+      } else {
+        setActiveRequest({
+          id: "NO-ACTIVE-BOOKING",
+          providerName: "No Active Provider",
+          service: "No Active Booking",
+          location: "Islamabad",
+          quote: "0",
+          status: "completed",
+          provider_eta_min: 0,
+          updates: ["No active booking found"]
+        });
       }
-      
-      // Fallback/Demo Mock Request
-      setActiveRequest({
-        id: bookingId || "BKG-DEMO",
-        providerName: "Ali AC Services",
-        service: "AC Repair",
-        location: "G-13, Islamabad",
-        quote: "1,800",
-        status: "accepted",
-        provider_eta_min: 12
-      });
     };
 
     updateRequest();
     const unsubscribe = userStore.subscribe(updateRequest);
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      if (pollInterval) clearInterval(pollInterval);
+    };
   }, [bookingId]);
 
   return (
@@ -193,14 +241,23 @@ export default function StatusScreen() {
               ) : (
                 <View style={[styles.stepCircleInactive, { borderColor: theme.border }]} />
               )}
-              <Text style={[styles.stepTextActive, { color: activeRequest?.status === 'accepted' ? theme.accentPrimary : theme.textDisabled }]}>In Progress</Text>
+              <Text style={[styles.stepTextActive, { color: (activeRequest?.status === 'accepted' || activeRequest?.status === 'completed') ? theme.accentPrimary : theme.textDisabled }]}>In Progress</Text>
             </View>
             <View style={[styles.stepLine, { backgroundColor: activeRequest?.status === 'completed' ? theme.accentPrimary : theme.border }]} />
 
             {/* Step 4: Completed */}
             <View style={styles.step}>
-              <View style={[styles.stepCircleInactive, { borderColor: theme.border }]} />
-              <Text style={[styles.stepText, { color: theme.textDisabled }]}>Done</Text>
+              {activeRequest?.status === 'completed' ? (
+                <View style={[styles.stepCircle, { backgroundColor: theme.accentPrimary }]}>
+                  <Check size={12} color={colors.dark.bgBase} weight="bold" />
+                </View>
+              ) : (
+                <View style={[styles.stepCircleInactive, { borderColor: theme.border }]} />
+              )}
+              <Text style={[
+                activeRequest?.status === 'completed' ? styles.stepTextActive : styles.stepText,
+                { color: activeRequest?.status === 'completed' ? theme.accentPrimary : theme.textDisabled }
+              ]}>Done</Text>
             </View>
           </View>
         )}
@@ -208,40 +265,13 @@ export default function StatusScreen() {
         {/* Real Live Map */}
         {activeRequest?.status !== 'declined' ? (
           <View style={[styles.mapContainer, { borderColor: theme.border }]}>
-            <MapView
-              style={StyleSheet.absoluteFillObject}
-              initialRegion={{
-                latitude: 33.6403,
-                longitude: 72.9730,
-                latitudeDelta: 0.015,
-                longitudeDelta: 0.015,
-              }}
-              customMapStyle={colorScheme === 'dark' ? mapDarkStyle : []}
-            >
-              {/* Customer Marker */}
-              <Marker
-                coordinate={{ latitude: 33.6403, longitude: 72.9730 }}
-                title="Your Location"
-                description={activeRequest?.location || "G-13, Islamabad"}
-              >
-                <View style={[styles.customerMarker, { backgroundColor: theme.accentPrimary }]}>
-                  <MapPin size={16} color={colors.dark.bgBase} weight="fill" />
-                </View>
-              </Marker>
-
-              {/* Provider Marker (shown if accepted or en route) */}
-              {activeRequest?.status !== 'pending' && (
-                <Marker
-                  coordinate={{ latitude: 33.6435, longitude: 72.9785 }}
-                  title={activeRequest?.providerName || "Provider"}
-                  description="En Route"
-                >
-                  <View style={[styles.providerMarker, { backgroundColor: theme.accentWarm }]}>
-                    <Wrench size={16} color={colors.dark.bgBase} weight="fill" />
-                  </View>
-                </Marker>
-              )}
-            </MapView>
+            <LiveMap
+              customerLocation={{ latitude: 33.6403, longitude: 72.9730 }}
+              customerDescription={activeRequest?.location || "G-13, Islamabad"}
+              providerLocation={{ latitude: 33.6435, longitude: 72.9785 }}
+              providerName={activeRequest?.providerName || "Provider"}
+              providerStatus={activeRequest?.status}
+            />
           </View>
         ) : (
           <View style={[styles.mapPlaceholder, { overflow: 'hidden', backgroundColor: theme.bgElevated }]}>
@@ -262,7 +292,11 @@ export default function StatusScreen() {
                 ? 'Pending acceptance...' 
                 : activeRequest?.status === 'declined' 
                 ? 'Unavailable'
-                : '12 min away (simulated)'}
+                : activeRequest?.status === 'completed'
+                ? 'Service finished ✓'
+                : activeRequest?.status === 'accepted'
+                ? 'Working on site'
+                : `${activeRequest?.provider_eta_min ?? 12} min away (simulated)`}
             </Text>
           </View>
           {activeRequest?.status === 'accepted' && (
@@ -280,34 +314,48 @@ export default function StatusScreen() {
             <CaretDown size={20} color={theme.textSecondary} />
           </View>
           <View style={styles.logList}>
-            <Text style={[styles.logItem, { color: theme.textSecondary }]}>
-              [SYSTEM] Booking created under receipt {activeRequest?.id}
-            </Text>
-            <Text style={[styles.logItem, { color: theme.textSecondary }]}>
-              [AGENT] Match score evaluated: 99%. Category check: {activeRequest?.service}
-            </Text>
-            <Text style={[styles.logItem, { color: activeRequest?.status === 'pending' ? theme.accentWarm : theme.textSecondary }]}>
-              [AGENT] Request dispatched to {activeRequest?.providerName}. Awaiting status response...
-            </Text>
-            {activeRequest?.status === 'accepted' && (
-              <Text style={[styles.logItem, { color: theme.accentPrimary }]}>
-                [PROVIDER] {activeRequest?.providerName} accepted the request at {new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}!
-              </Text>
-            )}
-            {activeRequest?.status === 'declined' && (
-              <Text style={[styles.logItem, { color: theme.accentDanger }]}>
-                [PROVIDER] {activeRequest?.providerName} declined. Reason: Busy on another task.
-              </Text>
+            {activeRequest?.updates && activeRequest.updates.length > 0 ? (
+              activeRequest.updates.map((update: string, index: number) => (
+                <Text 
+                  key={index} 
+                  style={[
+                    styles.logItem, 
+                    { 
+                      color: index === activeRequest.updates.length - 1 
+                        ? (activeRequest.status === 'declined' ? theme.accentDanger : theme.accentPrimary) 
+                        : theme.textSecondary 
+                    }
+                  ]}
+                >
+                  {update}
+                </Text>
+              ))
+            ) : (
+              <>
+                <Text style={[styles.logItem, { color: theme.textSecondary }]}>
+                  [SYSTEM] Booking created under receipt {activeRequest?.id}
+                </Text>
+                <Text style={[styles.logItem, { color: theme.textSecondary }]}>
+                  [AGENT] Match score evaluated: 99%. Category check: {activeRequest?.service}
+                </Text>
+                <Text style={[styles.logItem, { color: activeRequest?.status === 'pending' ? theme.accentWarm : theme.textSecondary }]}>
+                  [AGENT] Request dispatched to {activeRequest?.providerName}. Awaiting status response...
+                </Text>
+              </>
             )}
           </View>
         </View>
 
-        {activeRequest?.status === 'accepted' && (
+        {(activeRequest?.status === 'accepted' || activeRequest?.status === 'completed') && (
           <TouchableOpacity 
             style={[styles.feedbackButton, { backgroundColor: theme.bgElevated, marginTop: spacing.xl }]}
             onPress={() => router.push({ pathname: '/feedback', params: { bookingId: activeRequest.id } })}
           >
-            <Text style={[styles.feedbackButtonText, { color: theme.textPrimary }]}>Service Finished? Rate now</Text>
+            <Text style={[styles.feedbackButtonText, { color: theme.textPrimary }]}>
+              {activeRequest?.status === 'completed' 
+                ? 'Rate Service & Submit Feedback' 
+                : 'Service Finished? Rate now'}
+            </Text>
           </TouchableOpacity>
         )}
       </ScrollView>
